@@ -4,12 +4,11 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-ENV NODE_ENV=production
 ENV NODE_OPTIONS="--max-old-space-size=1536"
 
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
-    npm install --no-audit --no-fund
+    npm ci --no-audit --no-fund
 
 COPY . .
 RUN npx vite build
