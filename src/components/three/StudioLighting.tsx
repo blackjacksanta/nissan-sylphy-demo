@@ -10,7 +10,6 @@ export function StudioLighting() {
 
   useFrame((state, delta) => {
     const damp = 1 - Math.exp(-5 * delta);
-    // Overhead studio light subtly follows pointer
     if (cursorSpotRef.current) {
       const targetX = scrollState.pointerX * 2.4;
       const targetZ = scrollState.pointerY * 1.6;
@@ -26,7 +25,6 @@ export function StudioLighting() {
       );
     }
 
-    // Sweeping rim light in Chapter 01 Emergence + subtle breathing
     if (rimSweepRef.current) {
       const p = scrollState.progress;
       const t = state.clock.getElapsedTime();
@@ -38,7 +36,7 @@ export function StudioLighting() {
       );
       rimSweepRef.current.intensity = THREE.MathUtils.lerp(
         rimSweepRef.current.intensity,
-        p < 0.08 ? 2.4 + p * 18 : 3.2,
+        p < 0.08 ? 2.0 + p * 12 : 2.6,
         damp
       );
     }
@@ -46,15 +44,15 @@ export function StudioLighting() {
 
   return (
     <>
-      <ambientLight intensity={0.14} color="#c7d0d9" />
+      <ambientLight intensity={0.28} color="#d6dce4" />
 
       {/* Subtle cursor-following overhead softbox spotlight */}
       <spotLight
         ref={cursorSpotRef}
         position={[0, 6.2, 0]}
-        angle={0.55}
-        penumbra={0.9}
-        intensity={48}
+        angle={0.58}
+        penumbra={0.95}
+        intensity={26}
         distance={18}
         color="#f6f4ef"
         castShadow
@@ -66,49 +64,53 @@ export function StudioLighting() {
       <directionalLight
         ref={rimSweepRef}
         position={[-4.2, 3.2, -4.5]}
-        intensity={3.0}
+        intensity={2.4}
         color="#dce6f2"
       />
 
-      {/* Warm Front-Right Key Rim */}
+      {/* Front-Left Studio Softbox Fill (illuminates Pearl White flank & gunmetal wheels) */}
       <directionalLight
-        position={[5.0, 2.2, 3.8]}
-        intensity={1.65}
-        color="#f7efe4"
+        position={[4.5, 2.0, 5.2]}
+        intensity={1.55}
+        color="#f5f1e8"
       />
 
-      {/* Studio Softbox HDRI Environment for Clear-Coat Reflections */}
+      {/* Front-Right Studio Softbox Fill */}
+      <directionalLight
+        position={[4.2, 1.8, -4.8]}
+        intensity={1.1}
+        color="#dce3ec"
+      />
+
+      {/* Studio Softbox HDRI Environment */}
       <Environment resolution={256} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 0]}>
-          {/* Main overhead long softbox strip */}
           <Lightformer
             form="rect"
-            intensity={3.4}
+            intensity={2.6}
             color="#f5f3ee"
             scale={[9, 1.4, 1]}
             position={[0, 4.5, 0]}
             rotation={[Math.PI / 2, 0, 0]}
           />
-          {/* Side horizon rim strip */}
+          <Lightformer
+            form="rect"
+            intensity={2.0}
+            color="#cfd8e3"
+            scale={[10, 0.75, 1]}
+            position={[0, 1.3, -5.5]}
+          />
           <Lightformer
             form="rect"
             intensity={2.2}
-            color="#cfd8e3"
-            scale={[10, 0.55, 1]}
-            position={[0, 1.2, -5.5]}
-          />
-          <Lightformer
-            form="rect"
-            intensity={1.8}
-            color="#e9e4dc"
-            scale={[10, 0.45, 1]}
-            position={[0, 1.1, 5.5]}
+            color="#eae5d9"
+            scale={[10, 0.75, 1]}
+            position={[0, 1.2, 5.5]}
             rotation={[0, Math.PI, 0]}
           />
-          {/* Front fascia accent softbox */}
           <Lightformer
             form="ring"
-            intensity={1.6}
+            intensity={1.4}
             color="#ffffff"
             scale={2.5}
             position={[6, 1.8, 1.5]}

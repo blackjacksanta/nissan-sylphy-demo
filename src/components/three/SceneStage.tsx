@@ -18,14 +18,15 @@ export function SceneStage({ paint, wheel, showAnnotations }: SceneStageProps) {
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ position: [4.6, 1.55, 3.6], fov: 36, near: 0.1, far: 60 }}
+      camera={{ position: [4.55, 1.48, 3.55], fov: 36, near: 0.1, far: 60 }}
       gl={{
         alpha: true,
         antialias: true,
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.15,
+        toneMappingExposure: 1.08,
       }}
     >
+      <fog attach="fog" args={['#080808', 8, 20]} />
       <StudioLighting />
       <CameraRig />
 
@@ -37,31 +38,30 @@ export function SceneStage({ paint, wheel, showAnnotations }: SceneStageProps) {
 
       <AerodynamicStreamlines />
 
-      {/* Grounding contact shadow */}
       <ContactShadows
         position={[0, 0.002, 0]}
-        opacity={0.78}
+        opacity={0.82}
         scale={11}
         blur={2.1}
         far={2.6}
         color="#000000"
       />
 
-      {/* Reflective obsidian studio floor */}
+      {/* Glossy dark reflective studio floor fading smoothly into #080808 */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <circleGeometry args={[12, 64]} />
+        <circleGeometry args={[14, 64]} />
         <MeshReflectorMaterial
           blur={[320, 90]}
           resolution={512}
-          mixBlur={0.85}
-          mixStrength={26}
-          roughness={0.42}
-          depthScale={1.1}
+          mixBlur={0.9}
+          mixStrength={14}
+          roughness={0.52}
+          depthScale={1.0}
           minDepthThreshold={0.4}
           maxDepthThreshold={1.35}
-          color="#07080a"
-          metalness={0.65}
-          mirror={0.45}
+          color="#060709"
+          metalness={0.42}
+          mirror={0.35}
         />
       </mesh>
     </Canvas>

@@ -194,7 +194,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 12vh;
+  padding-bottom: 24vh;
   pointer-events: none;
   user-select: none;
   overflow: hidden;
