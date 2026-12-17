@@ -1,13 +1,18 @@
-# Stage 1: Build Vite + React + TypeScript bundle
+# syntax=docker/dockerfile:1.7
+# Stage 1: Build Vite + React bundle
 FROM node:22-alpine AS builder
 
 WORKDIR /app
 
+ENV NODE_ENV=production
+ENV NODE_OPTIONS="--max-old-space-size=1536"
+
 COPY package.json package-lock.json* ./
-RUN npm install
+RUN --mount=type=cache,target=/root/.npm \
+    npm install --no-audit --no-fund
 
 COPY . .
-RUN npm run build
+RUN npx vite build
 
 # Stage 2: Serve static assets with Nginx
 FROM nginx:alpine
