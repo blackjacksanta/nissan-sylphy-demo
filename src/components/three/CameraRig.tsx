@@ -8,21 +8,23 @@ interface CameraWaypoint {
   look: [number, number, number];
 }
 
-// 8 storytelling waypoints matching STORY_CHAPTERS
+// 9 waypoints so Chapter 02 sweeps from front LED headlights/chrome grille around to rear wraparound taillights
 const WAYPOINTS: CameraWaypoint[] = [
-  // 01 Emergence (Hero 3/4 front-left)
-  { pos: [4.6, 1.55, 3.6], look: [0.15, 0.62, 0] },
-  // 02 Fascia & Boomerang LEDs (Tight front-3/4 orbit)
-  { pos: [3.25, 0.92, 1.65], look: [1.95, 0.58, 0.15] },
+  // 01 Emergence (Hero front three-quarter matching nissan.jpg)
+  { pos: [4.55, 1.48, 3.55], look: [0.15, 0.62, 0] },
+  // 02a Front Signature LED Headlights & Trapezoidal Chrome Grille
+  { pos: [3.35, 0.92, 1.55], look: [1.95, 0.56, 0.1] },
+  // 02b Rear Wraparound Taillights, Spoiler & SYLPHY Plate (matching nissan-lear.jpg)
+  { pos: [-3.45, 1.25, 2.25], look: [-1.45, 0.68, 0.0] },
   // 03 Exploded Architecture (Elevated wide 3/4)
   { pos: [4.4, 2.55, 4.4], look: [0.0, 0.72, 0] },
-  // 04 Engineering Telemetry (Slightly rotated exploded view for annotations)
+  // 04 Engineering Telemetry (Exploded view for razor-thin white annotations)
   { pos: [2.8, 2.35, 5.1], look: [0.0, 0.75, 0] },
-  // 05 Powertrain Core (Zoom into 1.6L DIG-T & CVT)
+  // 05 Powertrain Core (1.6L Dual-Injector & Xtronic CVT)
   { pos: [2.25, 1.25, 1.55], look: [1.35, 0.62, 0.0] },
-  // 06 Aerodynamic Flow (Low side-3/4 profile to see streamlines)
+  // 06 Aerodynamic Flow (0.29 Cd streamlines)
   { pos: [0.65, 1.38, 4.65], look: [0.0, 0.78, 0] },
-  // 07 Reassembly (Smooth front-right 3/4)
+  // 07 Reassembly (Front-right 3/4)
   { pos: [4.5, 1.55, -3.5], look: [0.1, 0.62, 0] },
   // 08 Configurator Studio (Clean showroom 3/4)
   { pos: [4.3, 1.48, 3.35], look: [0.15, 0.60, 0] },
@@ -40,7 +42,6 @@ export function CameraRig() {
     const scaled = p * totalSegments;
     const idx = Math.min(Math.floor(scaled), totalSegments - 1);
     const t = scaled - idx;
-    // Smoothstep easing between waypoints
     const smoothT = t * t * (3 - 2 * t);
 
     const a = WAYPOINTS[idx];

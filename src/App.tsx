@@ -138,7 +138,7 @@ export function App() {
             {isHero ? (
               <div className="hero-footer-bar">
                 <div className="hero-tagline">
-                  <div className="hero-kicker">2026 Nissan Sylphy · Studio Edition</div>
+                  <div className="hero-kicker">Nissan Sylphy (B17) · Pearl White Edition</div>
                   <div className="hero-lead">
                     Aerodynamic precision sculpted in obsidian shadow.
                   </div>

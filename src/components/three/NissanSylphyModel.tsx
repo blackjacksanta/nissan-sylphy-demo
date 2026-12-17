@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
+import { Html, Text } from '@react-three/drei';
 import { PaintOption, TECH_ANNOTATIONS, WheelOption } from '../../data/sylphyData';
 import { scrollState } from '../../state/scrollState';
 
@@ -12,9 +12,14 @@ interface NissanSylphyModelProps {
 }
 
 /**
- * Procedural 3D Nissan Sylphy Sedan
- * Coordinate convention:
- *   +X = Front fascia | -X = Rear tail | +Y = Up | +/-Z = Left/Right
+ * Procedural 3D Nissan Sylphy (B17) Sedan
+ * Matched to B17 front three-quarter & rear reference photos:
+ * - Trapezoidal chrome grille w/ horizontal slats & Nissan badge
+ * - Swept-back projector headlights w/ 6-LED signature accent strip
+ * - Front fog lamps w/ dark bezels
+ * - Aerodynamic body-colored side skirts & rear decklid spoiler w/ stop lamp
+ * - Wraparound red/clear taillights & chrome trunk garnish
+ * - Clean "SYLPHY" front & rear plates
  */
 export function NissanSylphyModel({
   paint,
@@ -32,31 +37,25 @@ export function NissanSylphyModel({
   const wheelRLRef = useRef<THREE.Group>(null);
   const wheelRRRef = useRef<THREE.Group>(null);
 
-  // Sculpted fastback body silhouette extruded with smooth bevels
+  // Sculpted B17 sedan side profile
   const bodyGeometry = useMemo(() => {
     const shape = new THREE.Shape();
-    // Start at front lower splitter (+X = front)
-    shape.moveTo(2.26, 0.22);
-    // Front bumper & V-Motion nose
-    shape.bezierCurveTo(2.34, 0.34, 2.34, 0.56, 2.22, 0.68);
-    // Sculpted hood
-    shape.bezierCurveTo(1.88, 0.80, 1.38, 0.88, 0.96, 0.92);
-    // Raked A-pillar & fastback roofline
-    shape.bezierCurveTo(0.62, 1.18, 0.24, 1.40, -0.22, 1.42);
-    // Sweeping C-pillar & trunk deck
-    shape.bezierCurveTo(-0.78, 1.42, -1.28, 1.20, -1.78, 1.00);
-    // Integrated ducktail spoiler & rear fascia
-    shape.bezierCurveTo(-2.12, 0.96, -2.26, 0.86, -2.28, 0.66);
-    shape.bezierCurveTo(-2.30, 0.44, -2.24, 0.26, -2.14, 0.22);
+    shape.moveTo(2.26, 0.21);
+    shape.bezierCurveTo(2.33, 0.34, 2.33, 0.54, 2.20, 0.67);
+    shape.bezierCurveTo(1.86, 0.79, 1.38, 0.88, 0.96, 0.93);
+    shape.bezierCurveTo(0.60, 1.20, 0.22, 1.41, -0.22, 1.43);
+    shape.bezierCurveTo(-0.76, 1.43, -1.26, 1.22, -1.78, 1.02);
+    shape.bezierCurveTo(-2.10, 0.98, -2.24, 0.88, -2.26, 0.68);
+    shape.bezierCurveTo(-2.28, 0.44, -2.22, 0.25, -2.12, 0.21);
 
-    // Rear wheel arch cutout (center x = -1.36)
-    shape.lineTo(-1.74, 0.22);
+    // Rear wheel arch cutout
+    shape.lineTo(-1.74, 0.21);
     shape.absarc(-1.36, 0.33, 0.38, Math.PI, 0, true);
-    // Rocker panel / side skirt
-    shape.lineTo(0.98, 0.21);
-    // Front wheel arch cutout (center x = +1.36)
+    // Rocker panel
+    shape.lineTo(0.98, 0.20);
+    // Front wheel arch cutout
     shape.absarc(1.36, 0.33, 0.38, Math.PI, 0, true);
-    shape.lineTo(2.26, 0.22);
+    shape.lineTo(2.26, 0.21);
 
     const geo = new THREE.ExtrudeGeometry(shape, {
       depth: 1.56,
@@ -72,14 +71,14 @@ export function NissanSylphyModel({
     return geo;
   }, []);
 
-  // Greenhouse / Window glass silhouette
+  // Greenhouse / window glass silhouette
   const glassGeometry = useMemo(() => {
     const shape = new THREE.Shape();
-    shape.moveTo(0.92, 0.93);
-    shape.bezierCurveTo(0.60, 1.16, 0.22, 1.37, -0.22, 1.38);
-    shape.bezierCurveTo(-0.76, 1.38, -1.22, 1.18, -1.66, 1.00);
-    shape.lineTo(-1.50, 0.92);
-    shape.lineTo(0.86, 0.91);
+    shape.moveTo(0.92, 0.94);
+    shape.bezierCurveTo(0.58, 1.18, 0.20, 1.38, -0.22, 1.39);
+    shape.bezierCurveTo(-0.74, 1.39, -1.20, 1.19, -1.66, 1.02);
+    shape.lineTo(-1.50, 0.93);
+    shape.lineTo(0.86, 0.92);
     shape.closePath();
 
     const geo = new THREE.ExtrudeGeometry(shape, {
@@ -95,7 +94,6 @@ export function NissanSylphyModel({
     return geo;
   }, []);
 
-  // Materials
   const materials = useMemo(() => {
     const carPaint = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(paint.hex),
@@ -103,20 +101,20 @@ export function NissanSylphyModel({
       roughness: paint.roughness,
       clearcoat: paint.clearcoat,
       clearcoatRoughness: 0.05,
-      envMapIntensity: 1.6,
+      envMapIntensity: 1.65,
     });
 
     const chrome = new THREE.MeshStandardMaterial({
-      color: '#dfe3e8',
+      color: '#e5e8ec',
       metalness: 0.96,
-      roughness: 0.12,
-      envMapIntensity: 1.8,
+      roughness: 0.11,
+      envMapIntensity: 1.9,
     });
 
-    const darkTrim = new THREE.MeshStandardMaterial({
-      color: '#111215',
-      metalness: 0.45,
-      roughness: 0.42,
+    const darkBezel = new THREE.MeshStandardMaterial({
+      color: '#121417',
+      metalness: 0.4,
+      roughness: 0.48,
     });
 
     const smokedGlass = new THREE.MeshPhysicalMaterial({
@@ -125,35 +123,41 @@ export function NissanSylphyModel({
       roughness: 0.05,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
-      transmission: 0.38,
+      transmission: 0.36,
       transparent: true,
       opacity: 0.88,
       ior: 1.52,
     });
 
-    const headlightLens = new THREE.MeshPhysicalMaterial({
-      color: '#1c2026',
-      metalness: 0.1,
-      roughness: 0.06,
-      transmission: 0.72,
+    const clearSmokedOptics = new THREE.MeshPhysicalMaterial({
+      color: '#d8dee6',
+      metalness: 0.08,
+      roughness: 0.05,
+      transmission: 0.78,
       transparent: true,
-      opacity: 0.82,
+      opacity: 0.86,
       ior: 1.5,
       clearcoat: 1.0,
     });
 
     const drlGlow = new THREE.MeshStandardMaterial({
       color: '#ffffff',
-      emissive: '#f4f6ff',
-      emissiveIntensity: 3.4,
+      emissive: '#f7f9ff',
+      emissiveIntensity: 3.6,
       toneMapped: false,
     });
 
-    const tailGlow = new THREE.MeshStandardMaterial({
-      color: '#ff1e2d',
-      emissive: '#e01222',
-      emissiveIntensity: 2.8,
+    const tailRedGlow = new THREE.MeshStandardMaterial({
+      color: '#d91624',
+      emissive: '#c8101e',
+      emissiveIntensity: 2.4,
       toneMapped: false,
+    });
+
+    const tailClear = new THREE.MeshStandardMaterial({
+      color: '#dce0e6',
+      metalness: 0.45,
+      roughness: 0.18,
     });
 
     const rubber = new THREE.MeshStandardMaterial({
@@ -163,7 +167,7 @@ export function NissanSylphyModel({
     });
 
     const leather = new THREE.MeshStandardMaterial({
-      color: '#1b1d21',
+      color: '#1a1c20',
       metalness: 0.08,
       roughness: 0.62,
     });
@@ -174,21 +178,28 @@ export function NissanSylphyModel({
       roughness: 0.28,
     });
 
+    const plateMat = new THREE.MeshStandardMaterial({
+      color: '#dcdfe3',
+      metalness: 0.35,
+      roughness: 0.32,
+    });
+
     return {
       carPaint,
       chrome,
-      darkTrim,
+      darkBezel,
       smokedGlass,
-      headlightLens,
+      clearSmokedOptics,
       drlGlow,
-      tailGlow,
+      tailRedGlow,
+      tailClear,
       rubber,
       leather,
       alloyEngine,
+      plateMat,
     };
   }, [paint]);
 
-  // Smoothly animate exploded-view separation and subtle wheel rotation
   useFrame((_, delta) => {
     const e = scrollState.explode;
     const damp = 1 - Math.exp(-8 * delta);
@@ -218,61 +229,66 @@ export function NissanSylphyModel({
   });
 
   const renderWheel = (side: 'left' | 'right') => {
-    const spokeCount = wheel.spokeStyle === 'multispoke' ? 10 : wheel.spokeStyle === 'forged' ? 5 : 7;
     const isLeft = side === 'left';
+    const pairCount = wheel.spokeStyle === 'gunmetal' ? 5 : wheel.spokeStyle === 'multispoke' ? 10 : 7;
+
     return (
       <group rotation={[0, isLeft ? 0 : Math.PI, 0]}>
         {/* Matte dark rubber tire */}
         <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.rubber} castShadow receiveShadow>
           <cylinderGeometry args={[0.33, 0.33, 0.23, 40]} />
         </mesh>
-        {/* Tire shoulder bevel */}
-        <mesh rotation={[0, 0, 0]} position={[0, 0, 0.11]} material={materials.rubber}>
+        <mesh position={[0, 0, 0.11]} material={materials.rubber}>
           <torusGeometry args={[0.27, 0.055, 16, 40]} />
         </mesh>
-        <mesh rotation={[0, 0, 0]} position={[0, 0, -0.11]} material={materials.rubber}>
+        <mesh position={[0, 0, -0.11]} material={materials.rubber}>
           <torusGeometry args={[0.27, 0.055, 16, 40]} />
         </mesh>
 
-        {/* Ventilated brake disc & caliper */}
+        {/* Brake disc & caliper */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.02]}>
           <cylinderGeometry args={[0.175, 0.175, 0.025, 32]} />
-          <meshStandardMaterial color="#6e757d" metalness={0.9} roughness={0.28} />
+          <meshStandardMaterial color="#707780" metalness={0.9} roughness={0.28} />
         </mesh>
         <mesh position={[-0.08, 0.08, 0.03]}>
-          <boxGeometry args={[0.09, 0.11, 0.05]} />
-          <meshStandardMaterial color="#8e1b22" metalness={0.6} roughness={0.3} />
+          <boxGeometry args={[0.085, 0.10, 0.045]} />
+          <meshStandardMaterial color="#2a2d33" metalness={0.6} roughness={0.35} />
         </mesh>
 
         {/* Alloy outer barrel & center hub */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.04]}>
-          <cylinderGeometry args={[0.225, 0.225, 0.14, 36, 1, true]} />
+          <cylinderGeometry args={[0.228, 0.228, 0.14, 36, 1, true]} />
           <meshStandardMaterial color={wheel.accentColor} metalness={0.85} roughness={0.25} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0, 0, 0.105]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.055, 0.06, 0.03, 24]} />
-          <meshStandardMaterial color={wheel.rimColor} metalness={0.94} roughness={0.14} />
+        <mesh position={[0, 0, 0.106]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.056, 0.06, 0.03, 24]} />
+          <meshStandardMaterial color={wheel.rimColor} metalness={0.92} roughness={0.18} />
         </mesh>
 
-        {/* Dynamic Spokes */}
-        {Array.from({ length: spokeCount }).map((_, idx) => {
-          const angle = (idx / spokeCount) * Math.PI * 2;
+        {/* Spokes: Twin-spoke gunmetal B17 style or Turbine/Multispoke */}
+        {Array.from({ length: pairCount }).map((_, idx) => {
+          const angle = (idx / pairCount) * Math.PI * 2;
+          if (wheel.spokeStyle === 'gunmetal') {
+            return (
+              <group key={idx} rotation={[0, 0, angle]}>
+                <mesh position={[0.025, 0.13, 0.098]} rotation={[0, 0, -0.14]}>
+                  <boxGeometry args={[0.022, 0.18, 0.022]} />
+                  <meshStandardMaterial color={wheel.rimColor} metalness={0.9} roughness={0.2} />
+                </mesh>
+                <mesh position={[-0.025, 0.13, 0.098]} rotation={[0, 0, 0.14]}>
+                  <boxGeometry args={[0.022, 0.18, 0.022]} />
+                  <meshStandardMaterial color={wheel.rimColor} metalness={0.9} roughness={0.2} />
+                </mesh>
+              </group>
+            );
+          }
+
           const twist = wheel.spokeStyle === 'turbine' ? 0.24 : 0;
           return (
             <group key={idx} rotation={[0, 0, angle]}>
-              <mesh position={[0, 0.125, 0.095]} rotation={[0, 0, twist]}>
-                <boxGeometry
-                  args={[
-                    wheel.spokeStyle === 'forged' ? 0.042 : 0.022,
-                    0.18,
-                    0.022,
-                  ]}
-                />
-                <meshStandardMaterial
-                  color={wheel.rimColor}
-                  metalness={0.94}
-                  roughness={0.16}
-                />
+              <mesh position={[0, 0.128, 0.098]} rotation={[0, 0, twist]}>
+                <boxGeometry args={[0.022, 0.18, 0.022]} />
+                <meshStandardMaterial color={wheel.rimColor} metalness={0.94} roughness={0.16} />
               </mesh>
             </group>
           );
@@ -285,34 +301,32 @@ export function NissanSylphyModel({
     <group ref={rootRef}>
       {/* 1. BODY SHELL GROUP */}
       <group ref={bodyRef}>
-        {/* Main sculpted fastback body */}
         <mesh geometry={bodyGeometry} material={materials.carPaint} castShadow receiveShadow />
-
-        {/* Acoustic tinted greenhouse */}
         <mesh geometry={glassGeometry} material={materials.smokedGlass} />
 
-        {/* Brushed chrome window arch trim (Left & Right) */}
+        {/* Brushed chrome window trim & door handles */}
         {[0.72, -0.72].map((zPos, i) => (
-          <mesh key={i} position={[-0.25, 1.38, zPos]} rotation={[0, 0, -0.06]} material={materials.chrome}>
-            <boxGeometry args={[1.45, 0.018, 0.02]} />
+          <mesh key={i} position={[-0.25, 1.39, zPos]} rotation={[0, 0, -0.05]} material={materials.chrome}>
+            <boxGeometry args={[1.48, 0.018, 0.02]} />
           </mesh>
         ))}
 
-        {/* Side character crease & lower aero skirts */}
-        {[0.89, -0.89].map((zPos, i) => (
+        {/* Aerodynamic body-colored side skirts & chrome handles */}
+        {[0.90, -0.90].map((zPos, i) => (
           <group key={i}>
-            <mesh position={[0, 0.21, zPos * 0.96]} material={materials.darkTrim}>
-              <boxGeometry args={[2.05, 0.06, 0.06]} />
+            {/* Body-colored aero side skirt */}
+            <mesh position={[-0.18, 0.19, zPos * 0.96]} material={materials.carPaint} castShadow>
+              <boxGeometry args={[1.98, 0.075, 0.075]} />
             </mesh>
-            {/* Flush door handles */}
-            <mesh position={[0.18, 0.80, zPos]} material={materials.chrome}>
-              <boxGeometry args={[0.18, 0.026, 0.02]} />
+            {/* Chrome door handles */}
+            <mesh position={[0.18, 0.81, zPos]} material={materials.chrome}>
+              <boxGeometry args={[0.18, 0.026, 0.022]} />
             </mesh>
-            <mesh position={[-0.65, 0.82, zPos]} material={materials.chrome}>
-              <boxGeometry args={[0.17, 0.026, 0.02]} />
+            <mesh position={[-0.64, 0.83, zPos]} material={materials.chrome}>
+              <boxGeometry args={[0.17, 0.026, 0.022]} />
             </mesh>
-            {/* Aerodynamic side mirrors */}
-            <group position={[0.68, 0.96, zPos * 1.06]}>
+            {/* Side mirrors w/ LED turn signal */}
+            <group position={[0.68, 0.96, zPos * 1.05]}>
               <mesh material={materials.carPaint} castShadow>
                 <boxGeometry args={[0.18, 0.085, 0.14]} />
               </mesh>
@@ -323,106 +337,183 @@ export function NissanSylphyModel({
           </group>
         ))}
 
-        {/* FRONT FASCIA: V-Motion Grille & Boomerang LED Headlights */}
-        <group position={[2.28, 0.48, 0]}>
-          {/* Dark honeycomb grille core */}
-          <mesh position={[0.02, -0.02, 0]} material={materials.darkTrim}>
-            <boxGeometry args={[0.06, 0.26, 0.82]} />
+        {/* FRONT FASCIA (B17 Reference): Trapezoidal Chrome Grille, Fog Lamps & SYLPHY Plate */}
+        <group position={[2.27, 0.48, 0]}>
+          {/* Trapezoidal dark slatted grille core */}
+          <mesh position={[0.02, 0.02, 0]} material={materials.darkBezel}>
+            <boxGeometry args={[0.05, 0.25, 0.78]} />
           </mesh>
-          {/* Brushed Chrome V-Motion Bezel */}
-          <mesh position={[0.045, -0.04, 0.34]} rotation={[0.38, 0, 0]} material={materials.chrome}>
-            <boxGeometry args={[0.03, 0.32, 0.032]} />
+          {/* Horizontal chrome-tipped slats */}
+          {[0.08, 0.02, -0.04].map((yOff, i) => (
+            <mesh key={i} position={[0.048, yOff, 0]} material={materials.chrome}>
+              <boxGeometry args={[0.015, 0.014, 0.70 - i * 0.05]} />
+            </mesh>
+          ))}
+          {/* Trapezoidal Chrome Grille Surround */}
+          <mesh position={[0.05, 0.145, 0]} material={materials.chrome}>
+            <boxGeometry args={[0.024, 0.026, 0.82]} />
           </mesh>
-          <mesh position={[0.045, -0.04, -0.34]} rotation={[-0.38, 0, 0]} material={materials.chrome}>
-            <boxGeometry args={[0.03, 0.32, 0.032]} />
+          <mesh position={[0.05, -0.105, 0]} material={materials.chrome}>
+            <boxGeometry args={[0.024, 0.026, 0.62]} />
           </mesh>
-          <mesh position={[0.045, -0.17, 0]} material={materials.chrome}>
-            <boxGeometry args={[0.03, 0.03, 0.56]} />
+          <mesh position={[0.05, 0.02, 0.36]} rotation={[0.32, 0, 0]} material={materials.chrome}>
+            <boxGeometry args={[0.024, 0.27, 0.028]} />
           </mesh>
-          {/* Nissan emblem badge */}
-          <mesh position={[0.055, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.chrome}>
-            <cylinderGeometry args={[0.065, 0.065, 0.018, 24]} />
+          <mesh position={[0.05, 0.02, -0.36]} rotation={[-0.32, 0, 0]} material={materials.chrome}>
+            <boxGeometry args={[0.024, 0.27, 0.028]} />
           </mesh>
-          {/* Front lower aero splitter */}
-          <mesh position={[-0.02, -0.26, 0]} material={materials.darkTrim}>
-            <boxGeometry args={[0.24, 0.035, 1.62]} />
+          {/* Centered Nissan Badge */}
+          <mesh position={[0.062, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.chrome}>
+            <cylinderGeometry args={[0.062, 0.062, 0.018, 24]} />
           </mesh>
+
+          {/* Lower Black Grille Intake */}
+          <mesh position={[0.01, -0.22, 0]} material={materials.darkBezel}>
+            <boxGeometry args={[0.06, 0.13, 0.86]} />
+          </mesh>
+
+          {/* Clean Front "SYLPHY" Plate */}
+          <group position={[0.055, -0.16, 0]} rotation={[0, Math.PI / 2, 0]}>
+            <mesh material={materials.plateMat}>
+              <boxGeometry args={[0.34, 0.11, 0.014]} />
+            </mesh>
+            <Text
+              position={[0, 0, 0.01]}
+              fontSize={0.052}
+              color="#141619"
+              letterSpacing={0.14}
+              anchorX="center"
+              anchorY="middle"
+            >
+              SYLPHY
+            </Text>
+          </group>
+
+          {/* Front Fog Lamps with Dark Bezels & Chrome Accent */}
+          {[0.66, -0.66].map((zPos, idx) => (
+            <group key={idx} position={[-0.04, -0.19, zPos]}>
+              <mesh material={materials.darkBezel}>
+                <boxGeometry args={[0.09, 0.11, 0.24]} />
+              </mesh>
+              <mesh position={[0.045, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.036, 0.036, 0.025, 18]} />
+                <meshStandardMaterial color="#e8eef5" emissive="#d8e6ff" emissiveIntensity={1.6} />
+              </mesh>
+              <mesh position={[0.046, -0.048, 0]} material={materials.chrome}>
+                <boxGeometry args={[0.012, 0.014, 0.21]} />
+              </mesh>
+            </group>
+          ))}
         </group>
 
-        {/* Boomerang LED Headlights (Left & Right) */}
+        {/* Swept-Back Projector Headlights with 6-LED Signature Accent Strip */}
         {[0.64, -0.64].map((zPos, idx) => {
           const sign = zPos > 0 ? 1 : -1;
           return (
-            <group key={idx} position={[2.16, 0.63, zPos]} rotation={[0, sign * 0.22, -0.15]}>
-              {/* Smoked outer polycarbonate housing */}
-              <mesh material={materials.headlightLens}>
-                <boxGeometry args={[0.32, 0.11, 0.26]} />
+            <group key={idx} position={[2.14, 0.63, zPos]} rotation={[0, sign * 0.24, -0.14]}>
+              <mesh material={materials.clearSmokedOptics}>
+                <boxGeometry args={[0.34, 0.12, 0.26]} />
               </mesh>
-              {/* Crisp Boomerang DRL strip */}
-              <mesh position={[0.04, -0.028, sign * 0.04]} material={materials.drlGlow}>
-                <boxGeometry args={[0.26, 0.014, 0.022]} />
+              {/* Main projector + halogen reflector */}
+              <mesh position={[0.04, 0.015, -sign * 0.02]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.03, 0.03, 0.04, 18]} />
+                <meshStandardMaterial color="#f5f8ff" emissive="#dceaff" emissiveIntensity={2.5} />
               </mesh>
-              <mesh position={[-0.09, 0.01, sign * 0.08]} rotation={[0, 0, 0.65]} material={materials.drlGlow}>
-                <boxGeometry args={[0.14, 0.014, 0.022]} />
-              </mesh>
-              {/* Twin LED projector optics */}
-              <mesh position={[0.05, 0.008, -sign * 0.03]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.024, 0.024, 0.04, 16]} />
-                <meshStandardMaterial color="#e8f1ff" emissive="#c8dcff" emissiveIntensity={2.2} />
-              </mesh>
-              <mesh position={[0.01, 0.008, sign * 0.02]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.022, 0.022, 0.04, 16]} />
-                <meshStandardMaterial color="#e8f1ff" emissive="#c8dcff" emissiveIntensity={2.0} />
-              </mesh>
+              {/* 6-LED Signature Accent Strip along bottom edge (matching nissan.jpg) */}
+              {[-0.10, -0.055, -0.01, 0.035, 0.08, 0.12].map((xLed, lIdx) => (
+                <mesh key={lIdx} position={[xLed, -0.042, sign * 0.05]} material={materials.drlGlow}>
+                  <boxGeometry args={[0.024, 0.015, 0.022]} />
+                </mesh>
+              ))}
             </group>
           );
         })}
 
-        {/* REAR FASCIA: LED Tail Lights, Diffuser & Dual Exhaust */}
-        <group position={[-2.24, 0.68, 0]}>
-          {[0.62, -0.62].map((zPos, idx) => (
-            <group key={idx} position={[0, 0, zPos]}>
-              <mesh material={materials.headlightLens}>
-                <boxGeometry args={[0.14, 0.09, 0.34]} />
+        {/* REAR FASCIA (B17 Reference): Spoiler w/ Stop Lamp, Wraparound Taillights, Chrome Garnish & SYLPHY Plate */}
+        <group position={[-2.23, 0.68, 0]}>
+          {/* Body-colored Rear Decklid Spoiler */}
+          <mesh position={[0.14, 0.33, 0]} material={materials.carPaint} castShadow>
+            <boxGeometry args={[0.18, 0.038, 1.34]} />
+          </mesh>
+          {/* Integrated Red LED High-Mount Stop Lamp */}
+          <mesh position={[0.045, 0.33, 0]} material={materials.tailRedGlow}>
+            <boxGeometry args={[0.016, 0.018, 0.34]} />
+          </mesh>
+
+          {/* Chrome Trunk Garnish Strip */}
+          <mesh position={[-0.025, 0.12, 0]} material={materials.chrome}>
+            <boxGeometry args={[0.022, 0.032, 0.92]} />
+          </mesh>
+          {/* Rear Nissan Badge */}
+          <mesh position={[-0.03, 0.18, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.chrome}>
+            <cylinderGeometry args={[0.052, 0.052, 0.016, 22]} />
+          </mesh>
+
+          {/* Wraparound Red & Clear Taillights */}
+          {[0.61, -0.61].map((zPos, idx) => (
+            <group key={idx} position={[0.02, 0.11, zPos]}>
+              {/* Clear smoked outer lens */}
+              <mesh material={materials.clearSmokedOptics}>
+                <boxGeometry args={[0.18, 0.12, 0.38]} />
               </mesh>
-              <mesh position={[-0.05, 0, 0]} material={materials.tailGlow}>
-                <boxGeometry args={[0.02, 0.025, 0.28]} />
+              {/* Lower red LED wraparound section */}
+              <mesh position={[-0.06, -0.025, 0]} material={materials.tailRedGlow}>
+                <boxGeometry args={[0.03, 0.055, 0.34]} />
+              </mesh>
+              {/* Upper clear reverse lens */}
+              <mesh position={[-0.06, 0.025, 0]} material={materials.tailClear}>
+                <boxGeometry args={[0.025, 0.035, 0.24]} />
               </mesh>
             </group>
           ))}
-          {/* Rear diffuser */}
-          <mesh position={[0.04, -0.44, 0]} material={materials.darkTrim}>
-            <boxGeometry args={[0.24, 0.09, 1.48]} />
+
+          {/* Clean Rear "SYLPHY" License Plate */}
+          <group position={[-0.032, -0.02, 0]} rotation={[0, -Math.PI / 2, 0]}>
+            <mesh material={materials.plateMat}>
+              <boxGeometry args={[0.34, 0.12, 0.014]} />
+            </mesh>
+            <Text
+              position={[0, 0, 0.01]}
+              fontSize={0.052}
+              color="#141619"
+              letterSpacing={0.14}
+              anchorX="center"
+              anchorY="middle"
+            >
+              SYLPHY
+            </Text>
+          </group>
+
+          {/* Lower Sport Rear Skirt & Black Center Insert + Red Reflectors */}
+          <mesh position={[0.03, -0.42, 0]} material={materials.carPaint} receiveShadow>
+            <boxGeometry args={[0.20, 0.10, 1.58]} />
           </mesh>
-          {/* Dual chrome exhaust finishers */}
-          {[0.52, -0.52].map((zPos, idx) => (
-            <mesh key={idx} position={[-0.05, -0.44, zPos]} rotation={[0, 0, Math.PI / 2]} material={materials.chrome}>
-              <cylinderGeometry args={[0.042, 0.042, 0.14, 20]} />
+          <mesh position={[-0.06, -0.43, 0]} material={materials.darkBezel}>
+            <boxGeometry args={[0.04, 0.065, 1.02]} />
+          </mesh>
+          {[0.64, -0.64].map((zPos, idx) => (
+            <mesh key={idx} position={[-0.06, -0.34, zPos]} material={materials.tailRedGlow}>
+              <boxGeometry args={[0.015, 0.022, 0.14]} />
             </mesh>
           ))}
         </group>
       </group>
 
-      {/* 2. CABIN INTERIOR SILHOUETTE GROUP */}
+      {/* 2. CABIN INTERIOR SILHOUETTE */}
       <group ref={cabinRef}>
-        {/* Dashboard cowl */}
         <mesh position={[0.56, 0.78, 0]} material={materials.leather}>
           <boxGeometry args={[0.42, 0.24, 1.32]} />
         </mesh>
-        {/* Digital instrument cluster glow */}
         <mesh position={[0.46, 0.87, 0.34]} rotation={[0, 0.25, 0]}>
           <boxGeometry args={[0.02, 0.09, 0.24]} />
-          <meshStandardMaterial color="#8ab4f8" emissive="#4a7ec7" emissiveIntensity={1.2} />
+          <meshStandardMaterial color="#8ab4f8" emissive="#4a7ec7" emissiveIntensity={1.1} />
         </mesh>
-        {/* D-shaped steering wheel */}
         <mesh position={[0.32, 0.85, 0.34]} rotation={[0, Math.PI / 2, 0.28]} material={materials.leather}>
           <torusGeometry args={[0.145, 0.018, 12, 28]} />
         </mesh>
-        {/* Center console */}
         <mesh position={[0.05, 0.50, 0]} material={materials.leather}>
           <boxGeometry args={[1.18, 0.22, 0.22]} />
         </mesh>
-        {/* Front & Rear Zero-Gravity Leather Seats */}
         {[0.34, -0.34].map((zPos, idx) => (
           <group key={idx} position={[-0.10, 0.52, zPos]}>
             <mesh material={materials.leather}>
@@ -433,7 +524,6 @@ export function NissanSylphyModel({
             </mesh>
           </group>
         ))}
-        {/* Rear bench */}
         <mesh position={[-0.92, 0.52, 0]} material={materials.leather}>
           <boxGeometry args={[0.48, 0.16, 1.24]} />
         </mesh>
@@ -442,28 +532,20 @@ export function NissanSylphyModel({
         </mesh>
       </group>
 
-      {/* 3. POWERTRAIN / 1.6L DIG TURBO & XTRONIC CVT */}
+      {/* 3. POWERTRAIN: 1.6L Dual-Injector HR16DE & Xtronic CVT */}
       <group ref={engineRef} position={[1.38, 0.52, 0]}>
-        {/* Engine block */}
         <mesh material={materials.alloyEngine} castShadow>
-          <boxGeometry args={[0.46, 0.34, 0.42]} />
+          <boxGeometry args={[0.44, 0.32, 0.40]} />
         </mesh>
-        {/* Valve cover (anodized dark titanium) */}
-        <mesh position={[0, 0.21, 0]}>
-          <boxGeometry args={[0.42, 0.08, 0.34]} />
+        <mesh position={[0, 0.20, 0]}>
+          <boxGeometry args={[0.40, 0.075, 0.34]} />
           <meshStandardMaterial color="#1f2228" metalness={0.75} roughness={0.28} />
         </mesh>
-        {/* 4-runner intake manifold */}
         {[-0.12, -0.04, 0.04, 0.12].map((zOff, i) => (
-          <mesh key={i} position={[0.16, 0.12, zOff]} rotation={[0, 0, 0.4]} material={materials.chrome}>
-            <cylinderGeometry args={[0.024, 0.024, 0.24, 12]} />
+          <mesh key={i} position={[0.15, 0.12, zOff]} rotation={[0, 0, 0.4]} material={materials.chrome}>
+            <cylinderGeometry args={[0.022, 0.022, 0.22, 12]} />
           </mesh>
         ))}
-        {/* Twin-scroll turbocharger housing */}
-        <mesh position={[-0.18, 0.06, 0.24]} rotation={[Math.PI / 2, 0, 0]} material={materials.chrome}>
-          <torusGeometry args={[0.075, 0.032, 12, 24]} />
-        </mesh>
-        {/* Xtronic CVT Transaxle */}
         <mesh position={[-0.22, -0.14, -0.12]} rotation={[0, 0, Math.PI / 2]} material={materials.alloyEngine}>
           <cylinderGeometry args={[0.14, 0.17, 0.36, 20]} />
         </mesh>
@@ -471,10 +553,9 @@ export function NissanSylphyModel({
 
       {/* 4. CHASSIS & FLOORPAN */}
       <group ref={chassisRef}>
-        <mesh position={[0, 0.24, 0]} material={materials.darkTrim} receiveShadow>
+        <mesh position={[0, 0.24, 0]} material={materials.darkBezel} receiveShadow>
           <boxGeometry args={[3.95, 0.08, 1.38]} />
         </mesh>
-        {/* Longitudinal frame rails */}
         {[0.44, -0.44].map((zPos, i) => (
           <mesh key={i} position={[0.1, 0.28, zPos]}>
             <boxGeometry args={[4.15, 0.10, 0.09]} />
@@ -483,9 +564,8 @@ export function NissanSylphyModel({
         ))}
       </group>
 
-      {/* 5. SUSPENSION ARCHITECTURE */}
+      {/* 5. SUSPENSION */}
       <group ref={suspensionRef}>
-        {/* Front & Rear Axles & Control Arms */}
         {[1.36, -1.36].map((xPos, idx) => (
           <group key={idx} position={[xPos, 0.33, 0]}>
             <mesh rotation={[Math.PI / 2, 0, 0]} material={materials.alloyEngine}>
@@ -494,7 +574,7 @@ export function NissanSylphyModel({
             {[0.62, -0.62].map((zPos, j) => (
               <mesh key={j} position={[0, 0.16, zPos]} rotation={[0, 0, xPos > 0 ? 0.15 : -0.15]}>
                 <cylinderGeometry args={[0.032, 0.032, 0.34, 12]} />
-                <meshStandardMaterial color="#8e1b22" metalness={0.7} roughness={0.3} />
+                <meshStandardMaterial color="#5c636b" metalness={0.75} roughness={0.3} />
               </mesh>
             ))}
           </group>
@@ -515,7 +595,7 @@ export function NissanSylphyModel({
         {renderWheel('right')}
       </group>
 
-      {/* 7. TECHNICAL ANNOTATIONS (Visible during Exploded / Telemetry Chapters) */}
+      {/* 7. RAZOR-THIN WHITE TECHNICAL ANNOTATIONS */}
       {showAnnotations &&
         TECH_ANNOTATIONS.map((item) => (
           <Html

@@ -169,7 +169,7 @@ export function ReservationSection({
               setDrawerOpen(true);
             }}
           >
-            <span>Reserve / Book a Test Drive</span>
+            <span>Reserve Now</span>
             <ArrowRight size={14} />
           </MagneticButton>
         </div>

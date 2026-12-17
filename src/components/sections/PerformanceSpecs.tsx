@@ -38,9 +38,9 @@ export function PerformanceSpecs() {
   return (
     <section ref={sectionRef} className="specs-section">
       <div className="specs-container">
-        <div className="section-kicker">Precision Telemetry</div>
+        <div className="section-kicker">Precision Telemetry · 116 HP // 154 NM</div>
         <h2 className="section-heading">
-          Engineered for laminar silence and instantaneous turbocharged poise.
+          1.6L Dual-Injector poise with 0.29 Cd aerodynamic composure.
         </h2>
 
         <div className="metrics-grid">
